@@ -1,0 +1,4 @@
+interface:
+  display_name: "Council"
+  short_description: "Run parallel three-provider model reviews in Paseo until agreement"
+  default_prompt: "Use $council to get parallel reviews from flagship models across three providers and loop until they agree."

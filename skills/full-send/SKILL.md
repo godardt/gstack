@@ -1,56 +1,38 @@
 ---
 name: full-send
-description: Trigger this if the user says 'full send'.
+description: Complete a task end-to-end unattended, from current state to a merged PR. Trigger this only when the user explicitly says "full send".
 ---
 
 # Full Send
 
-Complete the task end-to-end unattended, from current state to a merged PR.
-Only assume this autonomy when the user explicitly says "full send".
+Complete the task end-to-end unattended, from current state to a merged PR. Only assume this autonomy when the user explicitly says "full send".
 
-## Permissions granted
+## Permissions and boundaries
 
-- Merge the PR once the merge gate passes.
-- Force-push this task's branch with `--force-with-lease` after a rebase.
-- Run whatever direct proof or tests the change needs without asking first
-  (including browser, simulator/device, app, or dev-server checks). This
-  overrides ask-first test rules, not repo rules on *how* to test or what
-  permanent CI tests to keep.
+- **Merging:** Saying "full send" authorizes merging the PR once the merge gate passes on a standalone PR. Always merge through the repository's normal method and never pass `--admin`. Never bypass `CODEOWNERS`, required human approvals, or a multi-repo `merge-set` workflow; if a human approval or `merge-set` step blocks merging, stop watching and hand off to the user.
+- **Verification and testing:** You may run whatever direct proof, builds, and tests the change needs without asking first (including browser, simulator/device, app, or dev-server checks). This overrides ask-first test rules, not repository rules on how to test, safety/network limits, or what permanent tests to keep.
+- **Rebasing and force-pushing:** A Paseo worktree already starts from the latest default branch on `origin`. Do not rebase or force-push unnecessarily. On repositories using OpenCodeReview, push fix commits on top of the reviewed head so incremental review state is preserved rather than triggering a full re-review. Rebase (using `--force-with-lease`) only when the branch conflicts (`DIRTY`), when the base branch strictly requires up-to-date branches (`BEHIND`), or when new base commits semantically affect this PR.
+- **No unrequested review loops:** Do not run `review-loop` or `council` unless the user explicitly asked for them.
 
 ## Steps
 
-1. **Finish the change:** Create a branch if on the default branch. Make the
-   smallest change that solves the goal.
-2. **Prove it:** Verify every change directly (repro before/after, repo checks,
-   or running the app for UI/runtime work). Delete temporary repro tests unless
-   they clear the repo's testing bar.
-3. **Open the PR:** Rebase onto the latest default branch and open a real PR
-   (not a draft) with a short problem/fix summary, a Verification note
-   (`Tests kept: none` is fine), and your model/harness blurb. Attach
-   screenshots when they help and you have a way to upload them.
-4. **Babysit to green:** Once the PR is filed, use `babysit-pr`
-   (`watch_pull_request` in T3 Code) to stay active through CI and review bots.
-   Prove any fixes before pushing.
-5. **Merge:** When the merge gate passes, merge via the repo's normal method
-   (never `--admin`). If a merge queue or auto-merge is used, wait until GitHub
-   shows the PR as merged.
-6. **Report:** Share the PR link, merge commit, proof, and decisions made.
+1. **Finish the change:** Ensure you are on a feature branch off the repository's actual default branch (resolve via `origin/HEAD` or `gh repo view --json defaultBranchRef`, never assuming `main`). When implementing a Plane work item, check existing open PRs first so you do not duplicate one. Fix the root cause cleanly, obey `AGENTS.md`, leave no legacy compatibility shims behind, and keep unrelated issues out of scope (record them under parked findings instead).
+2. **Prove and test it:** Verify every change directly (reproduction before and after, repo checks/linters, builds, and running the app or UI when applicable). Add or update deterministic tests covering changed behavior and bug root causes per the repository's `AGENTS.md`. Delete scratch repro artifacts that do not belong in the test suite.
+3. **Open the PR:** Use `file-pr` to open a real PR (not a draft) against the repository's default branch, following repo title conventions (including bracketed Plane work item IDs when applicable, and never pasting the PR URL into Plane).
+4. **Babysit to green:** Use `babysit-pr` (`subscribe_change_request` in Paseo; `scripts/pr-wait` outside Paseo) to stay active through CI, OpenCodeReview (via `ocr.py` when present), and other reviews. Push fix commits on top of the reviewed head and prove every fix before pushing.
+5. **Merge:** When the merge gate passes on the latest commit, call `unsubscribe_change_request` (in Paseo) and merge via the repository's normal method (never `--admin`). If a merge queue or auto-merge is used, wait until GitHub shows the PR as merged.
+6. **Report:** Share the clickable PR link, merge commit, verification performed, tests kept, any parked findings, and decisions made.
 
 ## Merge gate
 
-All true on the latest commit:
+All of these must hold on the latest commit:
 
-- Proof covers every change in the diff.
-- Required checks are green and review bots finished (each finding fixed or
-  dismissed with a reason; ignore bot "needs human review" stamps if confident).
-- No human review still requests changes.
-- Branch is up to date with the default branch and mergeable (`BEHIND` or
-  `DIRTY` means rebase and re-verify).
+- Direct verification and deterministic tests cover every change in the diff.
+- Required checks and CI tests are green, with no uninvestigated test failures.
+- Reviews are clear: OpenCodeReview has no open valid blocking findings (`critical`, `high`, `medium`), review bots finished (real findings fixed, false positives dismissed with evidence via `leaving-pr-comments`), and no human review still requests changes.
+- Branch is mergeable and satisfies base-branch update rules (`DIRTY` or strict `BEHIND` means update and re-verify).
+- No unsatisfied `CODEOWNERS` requirement or multi-repo `merge-set` human gate blocks merging.
 
 ## Asking the user
 
-If blocked (cannot prove the change, merge gate cannot pass, ambiguous goal,
-obsolete PR, or out-of-scope action like prod/data deletion), stop watching the
-PR and use the harness question tool with the PR link, blocker, and options
-(recommendation first). Decide everything else yourself and list those calls in
-the final report.
+If blocked (cannot prove the change, merge gate cannot pass, ambiguous goal, obsolete PR, missing human `CODEOWNERS` approval, multi-repo `merge-set` awaiting human confirmation, or an out-of-scope destructive action like prod/data deletion), call `unsubscribe_change_request` (in Paseo) and ask the user with the harness question tool (for example `AskUserQuestion` in Claude Code, `ask_question` in Antigravity, or a concise question in chat). Include the clickable PR link, the blocker, and concrete options with your recommendation first. Decide routine implementation details yourself and list those calls in the final report.
