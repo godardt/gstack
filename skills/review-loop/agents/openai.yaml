@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Loop"
+  short_description: "Iterate on code review with a flagship model from another provider"
+  default_prompt: "Use $review-loop to run an iterative review loop with a flagship model from a different provider."

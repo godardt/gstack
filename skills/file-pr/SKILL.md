@@ -1,17 +1,21 @@
 ---
 name: file-pr
-description: File a concise pull request. Use when the user asks to file, open, or create a PR.
+description: File or update a concise, problem-first pull request. Use when the user asks to file, open, or create a PR.
 ---
 
 # File PR
 
-Before filing, check whether a PR for this branch already exists. Review the
-diff locally against the base branch (usually `origin/main`) to make sure its
-contents match the goal.
+## Pre-flight checks
 
-PR titles usually become commit messages, so follow the repository's title
-conventions. Look at recently merged PRs and Git history for examples. Prefer a
-concise, human-readable title that explains why the change matters:
+1. Check whether a PR already exists for this branch (`gh pr view` or `gh pr list --head <branch>`). If implementing an issue or Plane work item, also search open PRs (`gh pr list --state open --search "<ID>"`) so you do not open a duplicate.
+2. Resolve the repository's actual default branch (`git symbolic-ref refs/remotes/origin/HEAD` or `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`), because some repositories use `dev` or another base branch rather than `main`.
+3. Read the repository's `AGENTS.md` (and any nested `AGENTS.md` for touched directories) to follow project-specific PR title, branch, and testing rules.
+4. Review the full local diff against `origin/<default-branch>` to confirm every change belongs to the task and no unrelated edits or debug artifacts slipped in.
+5. In a superproject with submodules, open PRs in each changed submodule using the aligned feature branch name against each submodule's own default branch. Do not open a superproject PR whose only change is bumping submodule gitlinks unless explicitly asked.
+
+## Title
+
+PR titles often become squash-merge commit messages, so follow the repository's title conventions (check `AGENTS.md` and recently merged PRs). Write a concise, plain-English title that explains why the change matters:
 
 BAD
 
@@ -21,9 +25,11 @@ GOOD
 
 > ✅ perf(server): cut websocket frame size by 70%+ with gzipping
 
-Open the description with a simple explanation of the problem based on the
-user's original prompt, then briefly explain the solution. Do not lead with an
-implementation inventory:
+When the work implements one or more Plane work items, include each ID in brackets in the form the repository requires (for example `[FRAMEWORK-123] Subject`, or `feat(scope): subject [PLATFORM-123]` when the repository uses conventional prefixes). Plane's GitHub integration links the PR automatically from bracketed IDs in the title, so never paste the PR URL into a Plane comment or description.
+
+## Description
+
+Open with a plain-English explanation of the problem based on the user's request or work item, then briefly explain the solution. Do not lead with a file-by-file inventory:
 
 BAD
 
@@ -31,29 +37,30 @@ BAD
 
 GOOD
 
-> ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
+> ✅ The "new worktree" default was ignored when starting new threads from existing worktrees. Now configured defaults always apply.
 
-Include a brief Verification section stating how you proved the change (repro
-command output, temporary test run before cleanup, scenario run, or
-before/after captures). When no permanent test cleared the repo's bar, write
-`Tests kept: none` and show the proof instead.
+Include a brief **Verification** section stating how you proved the change (reproduction before and after, test suites and linters run, scenario runs, or screenshots when helpful). State which tests were added or updated, and clearly disclose anything left unverified. Never claim a check passed without running it.
 
-End the description with the model name and harness that made the changes, for
-example `Created with <model> in <harness>.` Include subagent models that wrote
-part of the change. Use the human-readable model name reported by the harness,
-runtime info, or model catalog rather than a raw slug. Treat models reported by
-the harness as public by default; do not omit or replace a known model name
-because it is newer than your training cutoff or unfamiliar. Use the harness
-name alone only when the harness does not expose a model identity, and never
-substitute another model's name.
+If you spotted unrelated issues outside the task scope, list them briefly under **Parked findings** rather than folding unrelated fixes into the PR.
 
-Before submission, check the title, description, quotes, and attachments for
-secrets and private details.
+End the description with the model and harness that produced the change, for example `Created with <model> in <harness>.` Include subagent models that wrote part of the change. Use the human-readable model name reported by the harness, runtime info, or model catalog rather than a raw slug, and trust harness-reported names even if unfamiliar. Use the harness name alone only when no model identity is exposed, and never substitute another model's name. Never add LLM `Co-Authored-By` trailers to git commits.
 
-Open a real PR rather than a draft so review bots run. If `gh pr create` fails
-because the GraphQL rate limit is used up, open it through REST with
-`gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file>`. If the user also asked
-to babysit it, continue with the `babysit-pr` skill.
+## Safety and style check
 
-Do not post a follow-up PR comment unless it serves the user's request. When a
-comment is needed, use the `leaving-pr-comments` skill.
+Before submitting, check the title, description, quotes, and attachments:
+
+- Remove any secrets, tokens, private details, or local-only file paths.
+- Never copy private review findings (such as OpenCodeReview findings from `review.peppy.bot`) into the PR title, description, or commit messages.
+- Write in clear, plain English and never use em-dashes (U+2014).
+
+## Submitting
+
+Open a real PR rather than a draft (unless the user asked for a draft or WIP) so CI and automated reviews run. Target the repository's default branch explicitly (`--base <default-branch>`).
+
+If `gh pr create` fails due to GitHub GraphQL rate limits, create the PR through REST:
+
+```bash
+gh api repos/<owner>/<repo>/pulls -f title="..." -f head="<branch>" -f base="<default-branch>" -F body=@<body-file>
+```
+
+If the user also asked to monitor or babysit the PR, continue with `babysit-pr`. Do not post an extra follow-up PR comment unless it serves the user's request; whenever a comment is needed, use `leaving-pr-comments`.

@@ -1,12 +1,11 @@
 ---
 name: leaving-pr-comments
-description: Use whenever leaving comments on GitHub.
+description: Format agent-authored GitHub comments consistently and safely. Use whenever posting a comment or review reply on GitHub on the user's behalf.
 ---
 
 # Leaving PR Comments
 
-Prefix every agent-authored comment left on the user's behalf with this GitHub
-note callout:
+Prefix every agent-authored GitHub comment posted on the user's behalf with this GitHub note callout:
 
 ```md
 > [!NOTE]
@@ -15,34 +14,27 @@ note callout:
 Actual comment starts here.
 ```
 
-Use the human-readable name of the model that wrote the comment, as reported by
-the harness, runtime info, or model catalog, and the user's name or GitHub
-login. Treat models reported by the harness as public by default; do not omit or
-replace a known model name because it is newer than your training cutoff or
-unfamiliar.
+## Attribution rules
 
-Use the harness name alone only when the harness does not expose a model name.
-Do not guess or substitute another model's name.
+- Use the human-readable model name reported by the harness, runtime info, or model catalog rather than a raw slug, along with the user's name or GitHub login (check `gh api user --jq .login` if unsure).
+- Trust model names reported by the harness even if they are newer than your training cutoff or unfamiliar. Use the harness name alone only when no model identity is exposed, and never guess or substitute another model's name.
+- Keep the attribution line inside the note callout and start the actual comment outside it. The attribution line must start with the robot emoji (`🤖`). Do not add a horizontal rule, Setext underline, extra heading, signature footer, or second attribution.
+- Apply this format to top-level PR comments, inline review comments, replies to reviewers or bots, and explanations posted before resolving or dismissing feedback.
+- Do not apply it to PR descriptions, commit messages, or text the user explicitly asked to post verbatim without attribution.
 
-Before posting, check the entire comment, including quoted text and
-attachments, for secrets and private details.
+## Content and safety checks
 
-Keep the attribution inside the note and the actual reply outside it. The
-context line must start with the robot emoji. Do not add a horizontal rule,
-Setext underline, heading, signature footer, or a second attribution.
+Before posting, inspect the entire comment, including quoted text and attachments:
 
-Apply this format to top-level PR comments, inline review comments, replies to
-bots or reviewers, and written explanations used before resolving or
-dismissing feedback. Do not add it to PR descriptions, commit messages, or text
-the user explicitly asked to post verbatim without attribution.
+- Confirm there are no secrets, tokens, private details, or local-only file paths.
+- Never copy private review findings (such as OpenCodeReview finding text from `review.peppy.bot`) into a GitHub comment, PR description, or commit message.
+- Write in clear, plain English and never use em-dashes (U+2014). Use commas, colons, parentheses, or separate sentences instead.
 
-Write the comment itself in a direct style:
+## Style and posting
 
 - Lead with the conclusion.
-- Cite the relevant code, behavior, check, or reproduction.
-- Keep it concise and avoid filler, canned thanks, or status narration.
-- Distinguish verified facts from judgment.
-
-Preview the final Markdown before posting so quoting and blank lines render as
-shown. After posting, verify that GitHub returned the comment or review URL.
-Resolve a review thread only after its response was posted successfully.
+- Cite the specific file, line, behavior, check, or reproduction that backs up your claim.
+- Keep it concise: skip filler, canned thanks, and status narration.
+- Separate verified facts from judgment.
+- Preview the final Markdown so quotes and blank lines render cleanly.
+- After posting, verify that GitHub returned the comment or review URL. Resolve a review thread only after the reply posts successfully.
