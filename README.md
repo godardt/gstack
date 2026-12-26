@@ -8,6 +8,7 @@ The agent skills I use every day across Claude Code, Codex, and Antigravity. The
 | --- | --- | --- |
 | `full-send` | "full send" | Takes a standalone change to a merged PR unattended: implements, verifies, files, babysits, and merges once the gate passes. |
 | `full-stop` | "full stop" | Same end-to-end flow as `full-send`, but stops when the PR is ready for you to merge and never merges it. |
+| `plane-implement` | `/plane-implement <item>` | Implements a Plane work item, moving it through Todo, In Progress, In Review, and Done as the work advances, then deletes the disk artifacts its session created. |
 | `council` | "council" | Runs parallel review-only delegates from three different providers in Paseo and loops until they agree. |
 | `review-loop` | "review loop" | Reviews a change in a loop with a flagship model from a different Paseo provider until both agents agree. |
 | `file-pr` | "file a PR" | Files a concise, problem-first PR with repo conventions, verification details, Plane ID handling, and model attribution. |
@@ -21,6 +22,7 @@ Some skills call others. Install the ones they depend on too:
 
 - `full-send` uses `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
 - `full-stop` uses `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
+- `plane-implement` uses `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
 - `takeover` uses `modernize`, `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
 - `file-pr`, `babysit-pr`, `modernize`, and `catch-up` use `leaving-pr-comments`.
 
@@ -38,6 +40,7 @@ cp -R gstack/skills/* ~/.gemini/config/skills/   # Antigravity
 - An authenticated [GitHub CLI](https://cli.github.com) (`gh`).
 - `python3` (3.9+) for `babysit-pr`'s fallback `pr-wait` script outside Paseo.
 - Paseo MCP enabled (`daemon.mcp.injectIntoAgents: true`) for cross-provider delegation (`create_agent`, `send_agent_prompt`, `archive_agent`), PR watching (`subscribe_change_request`, `unsubscribe_change_request`), and workspace or agent inspection (`inspect_workspace`, `list_agents`, `get_agent_activity`). Outside Paseo, `babysit-pr` falls back to `scripts/pr-wait`, and cross-model skills require a harness that can invoke another provider's models.
+- A [Plane](https://plane.so) MCP server that can read work items and change their state, for `plane-implement`.
 
 ## Customization and testing
 
