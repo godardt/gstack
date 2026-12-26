@@ -1,4 +1,0 @@
-interface:
-  display_name: "Takeover"
-  short_description: "Take over a PR, branch, or Paseo thread while preserving credit"
-  default_prompt: "Use $takeover to take over and finish this PR, branch, or thread while preserving original contributor credit."

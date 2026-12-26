@@ -43,7 +43,7 @@ Include a brief **Verification** section stating how you proved the change (repr
 
 If you spotted unrelated issues outside the task scope, list them briefly under **Parked findings** rather than folding unrelated fixes into the PR.
 
-End the description with the model and harness that produced the change, for example `Created with <model> in <harness>.` Include subagent models that wrote part of the change. Use the human-readable model name reported by the harness, runtime info, or model catalog rather than a raw slug, and trust harness-reported names even if unfamiliar. Use the harness name alone only when no model identity is exposed, and never substitute another model's name. Never add LLM `Co-Authored-By` trailers to git commits.
+End the description with the model and harness that produced the change, for example `Created with <model> in <harness>.` Name models by the attribution rules in `leaving-pr-comments`, and include subagent models that wrote part of the change. Never add LLM `Co-Authored-By` trailers to git commits.
 
 ## Safety and style check
 

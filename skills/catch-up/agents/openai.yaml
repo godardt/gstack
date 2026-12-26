@@ -1,4 +1,0 @@
-interface:
-  display_name: "Catch Up"
-  short_description: "Drop obsolete workspace work or modernize and summarize active work"
-  default_prompt: "Use $catch-up to check if this workspace's work is still needed, drop and clean it up if obsolete, or modernize and summarize where it stands."
