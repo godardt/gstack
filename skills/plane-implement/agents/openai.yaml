@@ -1,4 +1,0 @@
-interface:
-  display_name: "Plane Implement"
-  short_description: "Implement a Plane work item and keep its state current"
-  default_prompt: "Use $plane-implement to implement this Plane work item, move it through its states as the work advances, and clean up the session's disk artifacts."

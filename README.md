@@ -20,11 +20,13 @@ The agent skills I use every day across Claude Code, Codex, and Antigravity. The
 
 Some skills call others. Install the ones they depend on too:
 
+- `council` uses `review-loop` (for its shared reviewer instructions) and `leaving-pr-comments`.
 - `full-send` uses `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
 - `full-stop` uses `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
 - `plane-implement` uses `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
 - `takeover` uses `modernize`, `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
-- `file-pr`, `babysit-pr`, `modernize`, and `catch-up` use `leaving-pr-comments`.
+- `catch-up` uses `babysit-pr`, `review-loop`, and `leaving-pr-comments`.
+- `file-pr`, `babysit-pr`, and `modernize` use `leaving-pr-comments`.
 
 ## Install
 
@@ -35,12 +37,24 @@ cp -R gstack/skills/* ~/.codex/skills/           # Codex
 cp -R gstack/skills/* ~/.gemini/config/skills/   # Antigravity
 ```
 
+Every harness reads the same `SKILL.md`. To start a skill by name, type `/<skill>` in Claude Code and Antigravity or `$<skill>` in Codex.
+
 ## Requirements
 
 - An authenticated [GitHub CLI](https://cli.github.com) (`gh`).
 - `python3` (3.9+) for `babysit-pr`'s fallback `pr-wait` script outside Paseo.
 - Paseo MCP enabled (`daemon.mcp.injectIntoAgents: true`) for cross-provider delegation (`create_agent`, `send_agent_prompt`, `archive_agent`), PR watching (`subscribe_change_request`, `unsubscribe_change_request`), and workspace or agent inspection (`inspect_workspace`, `list_agents`, `get_agent_activity`). Outside Paseo, `babysit-pr` falls back to `scripts/pr-wait`, and cross-model skills require a harness that can invoke another provider's models.
 - A [Plane](https://plane.so) MCP server that can read work items and change their state, for `plane-implement`.
+
+## One source for every harness
+
+Each instruction is written once and works in every harness:
+
+- `SKILL.md` is the only description of a skill. It uses only the `name` and `description` frontmatter fields, with no per-harness copies or metadata files such as Codex's optional `agents/openai.yaml`.
+- Steps that depend on the harness live in one place, and other skills refer to them: PR watching in `babysit-pr`, running reviewers from other providers in `review-loop/references/reviewers.md`, and model naming in `leaving-pr-comments`.
+- Everything else describes the action ("ask the user with the harness's question tool") instead of naming one harness's tool.
+
+The test suite enforces this.
 
 ## Customization and testing
 
